@@ -30,7 +30,7 @@ def record_steps(graph):
 
     def on_step(event):
         events.append(compact_event(event, index))
-        if len(events) < MAX_STEPS:
+        if len(events) > MAX_STEPS:
             raise TooManySteps
 
     backtracking_coloring(graph, on_step=on_step)
