@@ -42,9 +42,10 @@ def bar_chart(names, values, title, y_label):
         title=title,
         yaxis_title=y_label,
         height=320,
-        margin=dict(l=20, r=20, t=45, b=20),
+        margin=dict(l=60, r=20, t=50, b=40),
         paper_bgcolor="white",
         plot_bgcolor="white",
+        font=dict(color="#121820"),
     )
     return fig
 
@@ -124,12 +125,14 @@ if results and "graph" in state:
         with chart_left:
             st.plotly_chart(
                 bar_chart(names, times, "Time taken by algorithm", "Seconds"),
+                theme=None,
                 width="stretch",
                 key="stats_time_chart",
             )
         with chart_right:
             st.plotly_chart(
                 bar_chart(names, colour_counts, "Colours used (0 = unsolved)", "Colours"),
+                theme=None,
                 width="stretch",
                 key="stats_colours_chart",
             )
