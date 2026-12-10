@@ -4,10 +4,12 @@ from random import Random, SystemRandom
 from time import perf_counter
 
 from algorithms.backtracking_coloring import backtracking_coloring
+from algorithms.memetic.memetic import memetic_colouring
 from algorithms.sdp_gc import run_sdp_gc
 
 BACKTRACKING = "Backtracking"
 GENETIC = "Genetic (SDP-GC)"
+MEMETIC = "Memetic"
 FIXED = "Test a fixed colour limit"
 MINIMUM = "Find minimum colours"
 MAX_BT_EVENTS = 250_000
@@ -26,6 +28,7 @@ class RunResult:
     conflicts: int | None = None
     rounds: int | None = None
     recursions: int | None = None
+    repairs: int | None = None
     last_k: int | None = None
 
     @property
@@ -190,4 +193,84 @@ def run_genetic(graph, settings, progress=None):
     return result
 
 
-RUNNERS = {BACKTRACKING: run_backtracking, GENETIC: run_genetic}
+def run_memetic(graph, settings, progress=None):
+    """Run Abdulrahman's memetic solver under the shared colour limit and time budget."""
+    result = RunResult()
+    limit = settings["limit"]
+    started = perf_counter()
+    deadline = started + settings["seconds"]
+    per_k_seconds = settings.get("per_k_seconds", settings["seconds"])
+    pop_size = settings.get("pop_size", 10)
+    alpha = settings.get("alpha", 1000)
+    d_min = settings.get("d_min")
+    has_edges = any(graph.adjacency_list[v] for v in graph.vertices)
+
+    result.seed = settings.get("seed")
+    if result.seed is None:
+        result.seed = SystemRandom().randrange(2**32)
+    seed_source = Random(result.seed)
+    attempt_seed = result.seed
+    total_repairs = 0
+
+    while limit >= 1:
+        remaining = deadline - perf_counter()
+        if remaining <= 0:
+            result.status = "Time budget reached."
+            break
+        attempt_time = max(0.01, min(per_k_seconds, remaining))
+        if progress:
+            progress(f"Trying {limit} colours...")
+        candidate = memetic_colouring(
+            graph,
+            k=limit,
+            initial=result.solution or None,
+            pop_size=pop_size,
+            d_min=d_min,
+            alpha=alpha,
+            time_limit=attempt_time,
+            seed=attempt_seed,
+        )
+        result.last_k = limit
+        if candidate is None:
+            if settings["mode"] == FIXED:
+                result.status = f"No valid colouring found at k = {limit} within the time limit."
+            elif result.solution:
+                result.status = f"Stopped at k = {limit}. Fewest found: {result.colours_used} colours."
+            else:
+                result.status = f"No valid colouring found with at most {limit} colours."
+            break
+
+        total_repairs += candidate.recursions
+        result.repairs = total_repairs
+        result.solution = candidate.coloring
+        result.conflicts = 0
+
+        if settings["mode"] == FIXED:
+            result.status = f"Valid colouring with {result.colours_used} colours."
+            break
+
+        limit = result.colours_used - 1
+        attempt_seed = seed_source.randrange(2**32)
+        if limit == 0:
+            result.status = "Proven minimum: 1 colour."
+            break
+        if limit == 1 and has_edges:
+            result.status = "Proven minimum: 2 colours."
+            break
+
+    if result.solution and not result.status:
+        result.status = f"Fewest found: {result.colours_used} colours."
+    elif result.solution and result.status == "Time budget reached.":
+        result.status = f"Time budget reached. Fewest found: {result.colours_used} colours."
+    elif not result.solution and not result.status:
+        result.status = "No valid colouring found within the budget."
+
+    result.elapsed = perf_counter() - started
+    return result
+
+
+RUNNERS = {
+    BACKTRACKING: run_backtracking,
+    GENETIC: run_genetic,
+    MEMETIC: run_memetic,
+}

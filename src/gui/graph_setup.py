@@ -2,7 +2,7 @@ import streamlit as st
 from graph_io import EXAMPLES, NO_EXAMPLE, parse_graph, parse_dimacs
 from gui.graph_view import draw_graph
 from gui.state import reset_graph, save_graph
-from gui.runners import BACKTRACKING, GENETIC, FIXED, MINIMUM
+from gui.runners import BACKTRACKING, GENETIC, MEMETIC, FIXED, MINIMUM
 
 def load_example():
     """Fill the input boxes with the chosen example (you still press Create Graph)."""
@@ -128,10 +128,10 @@ if "graph" in st.session_state:
         st.subheader("Algorithms")
         bt = st.checkbox(BACKTRACKING, value=prefs.get("bt", True), key=widget_key("bt"))
         ga = st.checkbox(GENETIC, value=prefs.get("ga", False), key=widget_key("ga"))
-        st.checkbox("Memetic (solver pending)", disabled=True, key=widget_key("ma"))
-        prefs.update(bt=bt, ga=ga)
+        ma = st.checkbox(MEMETIC, value=prefs.get("ma", False), key=widget_key("ma"))
+        prefs.update(bt=bt, ga=ga, ma=ma)
         config = {}
-        if bt or ga:
+        if bt or ga or ma:
             modes = [FIXED, MINIMUM]
             mode = st.radio("Search goal", modes, index=modes.index(prefs.get("mode", FIXED)),
                             horizontal=True, key=widget_key("mode"))
@@ -153,6 +153,33 @@ if "graph" in st.session_state:
                                         key=widget_key("rounds"))
                 prefs.update(p=population, pm=mutation, rounds=rounds)
                 config[GENETIC] = dict(settings, population_size=population, pm=mutation, max_iterations=rounds)
+            if ma:
+                st.caption("Memetic settings")
+                c1, c2, c3, c4 = st.columns(4)
+                default_dmin = max(1, len(graph.vertices) // 20)
+                ma_pop = c1.number_input("Memetic population", min_value=2,
+                                         value=prefs.get("ma_pop", 10), key=widget_key("ma_pop"))
+                ma_alpha = c2.number_input("Tabu patience (alpha)", min_value=10,
+                                           value=prefs.get("ma_alpha", 1000), key=widget_key("ma_alpha"))
+                ma_dmin = c3.number_input("Min pool distance", min_value=1, max_value=len(graph.vertices),
+                                          value=min(prefs.get("ma_dmin", default_dmin), len(graph.vertices)),
+                                          key=widget_key("ma_dmin"))
+                step_key = widget_key("ma_step_seconds")
+                default_step = min(prefs.get("ma_step_seconds", 5), int(seconds))
+                if step_key not in st.session_state:
+                    st.session_state[step_key] = default_step
+                elif st.session_state[step_key] > int(seconds):
+                    st.session_state[step_key] = int(seconds)
+                ma_step_seconds = c4.number_input("Seconds per colour limit", min_value=1, max_value=int(seconds),
+                                                  key=step_key)
+                prefs.update(ma_pop=ma_pop, ma_alpha=ma_alpha, ma_dmin=ma_dmin, ma_step_seconds=ma_step_seconds)
+                config[MEMETIC] = dict(
+                    settings,
+                    pop_size=int(ma_pop),
+                    alpha=int(ma_alpha),
+                    d_min=int(ma_dmin),
+                    per_k_seconds=int(ma_step_seconds),
+                )
         if config != st.session_state.get("solver_config"):
             st.session_state.pop("solver_results", None)
         st.session_state["solver_config"] = config
