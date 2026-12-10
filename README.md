@@ -26,3 +26,5 @@ Create a graph manually, choose an example, or import a DIMACS .col file. Select
 | src/gui/replay.py, src/gui/graph_view.py | Shared player and graph drawing |
 | src/gui/state.py | Graph and solver session state |
 | src/gui/run_statistics.py, experiments/run_benchmarks.py | Empty placeholders |
+
+Repository link: https://github.com/tareq-saeed/AI-Group25.git
