@@ -1,30 +1,62 @@
-# Graph colouring solver
+# Graph Colouring Problem Solver (Group 25, Idea 8)
 
-From the extracted folder in PowerShell, run the following commands with Python 3.11 or newer.
+Interactive Python and Streamlit application for solving the vertex Graph Colouring Problem with three algorithms built from scratch: **Backtracking**, **Genetic Algorithm (SDP-GC)**, and **Memetic Algorithm (TabuCol + class-transfer crossover)**.
+
+Repository: https://github.com/tareq-saeed/AI-Group25
+
+## Requirements
+
+- Python 3.11 or newer
+- Dependencies listed in `requirements.txt` (`streamlit>=1.65.0`, `plotly>=6.3.0`, `scipy>=1.15.3`)
+
+## Setup and Run
+
+Open PowerShell (or a terminal) inside the extracted project folder and run:
 
 ```powershell
-py -m pip install -r requirements.txt
-py -m streamlit run src\main.py
+python -m pip install -r requirements.txt
+python -m streamlit run src/main.py
 ```
 
-Create a graph manually, choose an example, or import a DIMACS .col file. Select the algorithms, choose a search goal and open Solver.
+Using `python -m streamlit` runs Streamlit directly through your active Python interpreter, so `streamlit` does not need to be added to your system `PATH`.
 
-- **Test a fixed colour limit** asks whether a colouring with at most k colours can be found. The original backtracking algorithm tests increasing values up to the cap. SDP-GC runs once at k.
-- **Find minimum colours** gives both solvers an upper limit. Backtracking can prove the minimum. After every GA success using c distinct colours, the driver saves the solution and tries c − 1. When a lower attempt fails or its time expires, the previous valid colouring is still shown. Failure by the GA is inconclusive. Rounds are budgeted per attempted k. The time allowance is shared across all attempts of each individual algorithm and checked at callbacks. A long GA round can overrun the allowance.
-- Backtracking replays up to its first 80 events. Its final answer appears separately. SDP-GC records a bounded sample of its actual search and retains the best valid answer. All replays and final graphs share the same positions and colour labels.
+If you prefer an isolated virtual environment:
 
-## Files
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m streamlit run src/main.py
+```
+
+On macOS or Linux, activate with `source .venv/bin/activate` and run `python3 -m streamlit run src/main.py`.
+
+## Features
+
+- **Graph input:** Create a graph manually, pick one of six built-in examples (Australia map, Wheel W6, Complete K5, Petersen, Grotzsch, Queens 5x5), or upload a DIMACS `.col` file (sample files are included in `data/`).
+- **Search goals:**
+  - **Test a fixed colour limit** checks whether a legal colouring exists using at most `k` colours.
+  - **Find minimum colours** searches downward for the fewest colours within each algorithm's time/round budget. Backtracking proves optimality when it finishes; SDP-GC and Memetic retain their best legal colouring found so far.
+- **Configurable parameters:** Adjust population size, mutation rate, and round limit for SDP-GC, and population size, tabu patience (`alpha`), minimum pool distance (`d_min`), and per-colour-limit time cap for Memetic.
+- **Visualisation & replay:** Inspect final coloured graphs and replay search steps for Backtracking (up to 80 frames) and SDP-GC.
+- **Statistics & export:** Compare algorithms side by side on the Statistics page (coloured graphs, metrics cards, comparison table, runtime and colour charts, session run history) and export single runs or full history to CSV or JSON.
+
+## Project Layout
 
 | Location | Purpose |
 |---|---|
-| src/main.py | Streamlit entry point and navigation |
-| src/graph.py, src/coloring_solution.py | Graph and solver-output classes |
-| src/graph_io.py | Examples, manual input validation and DIMACS parsing |
-| src/algorithms/ | Original backtracking solver and fixed-k SDP-GC |
-| src/gui/graph_setup.py, src/gui/graph_solver.py | Setup and comparison screens |
-| src/gui/runners.py | Solver registry, colour-limit driver and replay capture |
-| src/gui/replay.py, src/gui/graph_view.py | Shared player and graph drawing |
-| src/gui/state.py | Graph and solver session state |
-| src/gui/run_statistics.py, experiments/run_benchmarks.py | Empty placeholders |
-
-Repository link: https://github.com/tareq-saeed/AI-Group25.git
+| `src/main.py` | Streamlit entry point and three-page navigation |
+| `src/graph.py`, `src/coloring_solution.py` | Shared `Graph` and `ColoringSolution` classes |
+| `src/graph_io.py` | Built-in examples, manual input validation, and DIMACS `.col` parser |
+| `src/algorithms/backtracking_coloring.py` | Exact iterative-k Backtracking solver |
+| `src/algorithms/sdp_gc.py` | Fixed-k Structure-Driven Genetic Algorithm (SDP-GC) |
+| `src/algorithms/memetic/memetic.py` | Memetic Algorithm (greedy start, class-transfer crossover, TabuCol) |
+| `src/gui/graph_setup.py` | Graph Setup page and algorithm parameter controls |
+| `src/gui/graph_solver.py` | Solver page, step replay, metrics display, and export buttons |
+| `src/gui/run_statistics.py` | Side-by-side Statistics page, comparison charts, and run history |
+| `src/gui/runners.py` | Shared algorithm drivers, time/round caps, and replay capture |
+| `src/gui/export_results.py` | CSV and JSON result formatting and downloads |
+| `src/gui/graph_view.py`, `src/gui/replay.py`, `src/gui/state.py` | Plotly graph rendering, replay controls, and Streamlit session state |
+| `data/` | Sample DIMACS `.col` benchmark graphs (`grotzsch.col`, `myciel4.col`, `queen5_5.col`) |
+| `requirements.txt` | Python library dependencies with minimum versions |
+| `UserManual.pdf` | Step-by-step guide to every GUI screen and feature |
