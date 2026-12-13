@@ -4,6 +4,16 @@ Interactive Python and Streamlit application for solving the vertex Graph Colour
 
 Repository: https://github.com/tareq-saeed/AI-Group25
 
+Live demo: https://graph-colouring.streamlit.app/
+
+## Live Demo
+
+You can use the application directly in your browser without installing anything:
+
+**https://graph-colouring.streamlit.app/**
+
+To run it locally instead, follow the setup steps below.
+
 ## Requirements
 
 - Python 3.11 or newer
@@ -58,5 +68,7 @@ On macOS or Linux, activate with `source .venv/bin/activate` and run `python3 -m
 | `src/gui/export_results.py` | CSV and JSON result formatting and downloads |
 | `src/gui/graph_view.py`, `src/gui/replay.py`, `src/gui/state.py` | Plotly graph rendering, replay controls, and Streamlit session state |
 | `data/` | Sample DIMACS `.col` benchmark graphs (`grotzsch.col`, `myciel4.col`, `queen5_5.col`) |
+| `requirements.txt` | Python library dependencies with minimum versions |
+| `UserManual.pdf` | Step-by-step guide to every GUI screen and feature | `.col` benchmark graphs (`grotzsch.col`, `myciel4.col`, `queen5_5.col`) |
 | `requirements.txt` | Python library dependencies with minimum versions |
 | `UserManual.pdf` | Step-by-step guide to every GUI screen and feature |
